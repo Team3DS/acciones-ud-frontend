@@ -1,0 +1,51 @@
+.trading-history { min-width: 0; }
+.trading-heading, .trading-toolbar, .trading-chart-actions, .trading-footnote { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.trading-heading h2 { margin-top: 7px; font-size: 17px; letter-spacing: -.2px; }
+.trading-source { color: var(--ink); font-size: 11px; white-space: nowrap; }
+.trading-source small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; text-align: right; }
+.trading-toolbar { margin: 20px 0 14px; padding: 9px 0; border-block: 1px solid var(--border); flex-wrap: wrap; }
+.trading-options { display: flex; gap: 3px; }
+.trading-history button { min-height: 40px; min-width: 40px; border-radius: 6px; padding: 8px 11px; font-size: 11px; color: var(--muted); transition: background-color .15s, color .15s; }
+.trading-history button:hover { background: var(--surface-soft); color: var(--ink); }
+.trading-history button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent-bright); font-weight: 600; }
+.trading-options button, .trading-refresh { display: inline-flex; align-items: center; gap: 6px; }
+.trading-history button:focus-visible, .trading-history summary:focus-visible, .trading-history input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.trading-placeholder { min-height: 330px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; color: var(--muted); font-size: 13px; }
+.trading-placeholder small { max-width: 420px; line-height: 1.8; }
+.trading-inspector { min-height: 72px; font-variant-numeric: tabular-nums; }
+.trading-inspector time { color: var(--muted); font-size: 10px; }
+.trading-inspector dl { display: flex; gap: 20px; flex-wrap: wrap; margin: 12px 0 0; }
+.trading-inspector dl > div { display: flex; gap: 6px; align-items: baseline; }
+.trading-inspector dt { color: var(--muted); font-size: 10px; }
+.trading-inspector dd { margin: 0; color: var(--ink); font-size: 11px; font-weight: 500; }
+.trading-chart-canvas { width: 100%; height: 400px; }
+.trading-chart-actions { margin: 4px 0 10px; }
+.trading-chart-actions > div { display: flex; gap: 3px; }
+.trading-average { flex-direction: row; gap: 8px; align-items: center; min-height: 40px; font-size: 10px; font-weight: 400; color: var(--muted); cursor: pointer; }
+.trading-average input { width: 16px; height: 16px; padding: 0; accent-color: #6d9fe8; }
+.trading-average span::before { content: ''; display: inline-block; width: 13px; height: 2px; background: #6d9fe8; margin: 0 6px 3px 0; }
+.trading-chart-help, .trading-disclosure { color: var(--muted); font-size: 10px; line-height: 1.8; }
+.trading-chart-help { margin: 8px 0; }
+.trading-inspect-range { display: flex; flex-direction: row; align-items: center; gap: 14px; font-size: 10px; font-weight: 400; color: var(--muted); }
+.trading-inspect-range > span { flex-shrink: 0; }
+.trading-inspect-range input { flex: 1; height: 32px; padding: 0; box-shadow: none; accent-color: var(--accent); background: transparent; }
+.trading-footnote { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; line-height: 1.7; flex-wrap: wrap; }
+.trading-footnote span { white-space: nowrap; }
+.trading-disclosure { margin-top: 6px; }
+.trading-data { margin-top: 12px; color: var(--muted); font-size: 10px; }
+.trading-data summary { display: list-item; cursor: pointer; padding-block: 12px; }
+.trading-data .table-scroll { max-height: 260px; overflow: auto; }
+.trading-data table { font-variant-numeric: tabular-nums; }
+.trading-data caption { text-align: left; padding-block: 10px; line-height: 1.7; }
+.trading-data th[scope=row] { font-weight: 400; white-space: nowrap; }
+@media(max-width: 700px) {
+  .trading-heading h2 { font-size: 15px; }
+  .trading-toolbar { gap: 4px; }
+  .trading-history button { padding: 8px; }
+  .trading-history .trading-refresh { margin-left: auto; }
+  .trading-refresh span { display: none; }
+  .trading-inspector { min-height: 96px; }
+  .trading-inspector dl { gap: 10px 14px; }
+  .trading-chart-canvas { height: 350px; }
+  .trading-inspect-range { flex-direction: column; align-items: stretch; gap: 0; }
+}

@@ -7,14 +7,33 @@ export const ORDER_TYPES: OrderType[] = ['MARKET', 'LIMIT', 'STOP_LOSS', 'TAKE_P
 export const ORDER_STATUSES = ['PENDIENTE', 'ENVIADA', 'FIRMADA_COMISIONISTA', 'EN_EJECUCION', 'PARCIALMENTE_EJECUTADA',
   'EJECUTADA', 'CANCELADA', 'RECHAZADA', 'EXPIRADA', 'EN_REVISION', 'FALLIDA', 'DETENIDA'] as const
 
-/** Estados en los que la orden sigue viva y M5 permite cancelarla. */
-const CANCELABLE = new Set(['PENDIENTE', 'ENVIADA', 'FIRMADA_COMISIONISTA', 'EN_EJECUCION', 'PARCIALMENTE_EJECUTADA', 'EN_REVISION', 'DETENIDA'])
+/** RF-34: antes de ejecutar la primera acción, solo Pendiente o Enviada. */
+const CANCELABLE = new Set(['PENDIENTE', 'ENVIADA'])
 
 export interface OrderDetail {
-  id: number; symbol: string; side: string; type: string; timeInForce?: string; status: string
+  id: string; symbol: string; side: string; type: string; timeInForce?: string; status: string
   quantity: number; executedQuantity?: number; remainingQuantity?: number
   limitPrice?: number | null; stopPrice?: number | null; estimatedPrice?: number | null
   requiresQueuing?: boolean | null; confirmedQueuingAt?: string | null; createdAt?: string; updatedAt?: string
+}
+
+export interface OrderFilters { query?: string; status?: string; from?: string; to?: string; marketSymbols?: ReadonlySet<string> }
+
+/** Filtros locales sobre la lista completa del usuario: M5 exige símbolo exacto en su query. */
+export function filterOrders(orders: readonly OrderDetail[], filters: OrderFilters): OrderDetail[] {
+  const query = filters.query?.trim().toUpperCase() ?? ''
+  const day = (value: string) => new Date(value + 'T00:00:00')
+  const from = filters.from ? day(filters.from).getTime() : null
+  const end = filters.to ? day(filters.to) : null
+  if (end) end.setDate(end.getDate() + 1)
+  const to = end?.getTime() ?? null
+  return orders.filter(order => {
+    const created = Date.parse(order.createdAt ?? '')
+    return (!query || order.symbol.toUpperCase().includes(query)) &&
+      (!filters.status || order.status === filters.status) &&
+      (!filters.marketSymbols || filters.marketSymbols.has(order.symbol.toUpperCase())) &&
+      (from == null || created >= from) && (to == null || created < to)
+  }).sort((a, b) => (Date.parse(b.createdAt ?? '') || 0) - (Date.parse(a.createdAt ?? '') || 0))
 }
 
 export interface OrderInput {
@@ -22,7 +41,7 @@ export interface OrderInput {
   threshold?: number; referencePrice?: number; instrumentId?: number
 }
 
-export const isCancelable = (order: Pick<OrderDetail, 'status'>) => CANCELABLE.has(order.status)
+export const isCancelable = (order: Pick<OrderDetail, 'status' | 'executedQuantity'>) => CANCELABLE.has(order.status) && Number(order.executedQuantity ?? 0) === 0
 export const needsQueueConfirmation = (order: Pick<OrderDetail, 'status' | 'requiresQueuing' | 'confirmedQueuingAt'>) =>
   order.status === 'PENDIENTE' && !!order.requiresQueuing && !order.confirmedQueuingAt
 /** COMPRA/VENTA de M5 (o BUY/SELL) al lado de la interfaz. */

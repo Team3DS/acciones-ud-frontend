@@ -49,6 +49,32 @@ test('v1.1 registra el DTO, espera MFA, restaura por gateway y revoca el refresh
   assert.equal(values.size, 0)
 })
 
+test('un registro nuevo verifica el desafío devuelto sin solicitar un segundo login', async t => {
+  const { api, calls } = setup(t, { respond: request => {
+    if (request.path === '/auth/register') return ok({ id: user.id, userId: user.id, correo: user.correo, requiresMfa: true, expiresAt: '2026-11-29T12:05:00Z' }, 201)
+    throw Error('Ruta inesperada ' + request.path)
+  } })
+  const result = await api.register({ correo: user.correo, password: 'Ejemplo12345', telefono: '3001234567', tipoDocumento: 'CC', numeroDocumento: '12345678', nivelInversionista: 'PRINCIPIANTE', nombres: 'Ana', apellidos: 'Test', solicitaReporteMensual: false, aceptoPoliticaDatos: true })
+  assert.equal(result.requiresMfa, true)
+  assert.equal(api.snapshot(), null)
+  await api.verify({ userId: result.userId ?? result.id, correo: result.correo }, '012345')
+  assert.deepEqual(calls.map(call => call.path), ['/auth/register', '/auth/mfa/verify'])
+  assert.equal(api.snapshot().user.id, user.id)
+})
+
+test('un preview de solo lectura abortado no deja intents financieros pendientes en la sesión', async t => {
+  const controller = new AbortController()
+  const { api, values } = setup(t, { respond: request => {
+    if (request.path === '/orders/preview') { controller.abort(); throw new DOMException('Preview canceled', 'AbortError') }
+    throw Error('Ruta inesperada ' + request.path)
+  } })
+  await enter(api)
+  const before = [...values.entries()]
+  await assert.rejects(api.request('/orders/preview', { method: 'POST', body: { ticker: 'AAPL' }, key: 'preview-only', signal: controller.signal }), { name: 'AbortError' })
+  assert.deepEqual([...values.entries()], before)
+  assert.equal(api.snapshot().user.id, 42)
+})
+
 test('main recibe celular y sus tokens iniciales solo abren una sesión después de verified=true', async t => {
   let verified = false
   const { api, calls, values } = setup(t, { login: true, verify: true, respond: r => {

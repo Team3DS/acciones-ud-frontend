@@ -8,6 +8,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY tsconfig.json vite.config.ts index.html ./
 COPY public ./public
+COPY scripts ./scripts
 COPY src ./src
 # Variables de compilación opcionales (ver README). Por defecto la app llama a /api/v1 en el mismo dominio.
 ARG VITE_API_BASE_URL=
@@ -19,6 +20,7 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 # Dirección del gateway dentro de la red de Docker. Se reemplaza en el arranque (envsubst de la imagen oficial).
 ENV GATEWAY_URL=http://gateway:8080
+COPY --chmod=0755 deploy/19-gateway-upstream.envsh /docker-entrypoint.d/19-gateway-upstream.envsh
 COPY deploy/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

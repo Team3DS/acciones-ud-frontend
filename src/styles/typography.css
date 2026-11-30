@@ -1,0 +1,141 @@
+/* Escala compartida. Conserva Lora, Inter, colores y distribución existentes. */
+:root {
+  --text-caption: .75rem;
+  --text-small: .875rem;
+  --text-body: 1rem;
+  --text-title: 1.25rem;
+  --text-heading: 1.75rem;
+  --text-display: 2.25rem;
+}
+:root body { font-size: var(--text-small); line-height: 1.5; }
+:root .onboarding-form h1 { font-size: var(--text-display); line-height: 1.2; }
+:root .app-shell .welcome-heading h1 { font-size: var(--text-heading); line-height: 1.25; }
+:root .app-shell .card h3,
+:root .app-shell .card-heading > h2,
+:root .app-shell .trading-heading h2 { font-size: var(--text-body); line-height: 1.4; font-weight: 600; }
+:root .app-shell .card .card-subtitle { font-size: var(--text-small); line-height: 1.4; }
+:root .app-shell .preview-hero h2,
+:root .app-shell .report-hero h2,
+:root .app-shell .workspace-plans h2,
+:root .app-shell .market-state { font-size: var(--text-title); line-height: 1.4; }
+:root .app-shell .modal h2,
+:root .preview-dialog h2 { font-size: var(--text-title); line-height: 1.4; }
+:root .app-shell label,
+:root .onboarding-form label,
+:root .preview-dialog label { font-size: var(--text-small); line-height: 1.5; }
+:root .app-shell input:not([type=checkbox]):not([type=range]),
+:root .app-shell select,
+:root .onboarding-form input:not([type=checkbox]),
+:root .onboarding-form select,
+:root .preview-dialog input:not([type=checkbox]),
+:root .preview-dialog select { font-size: var(--text-small); min-height: 44px; }
+:root .app-shell .button,
+:root .app-shell .small-button,
+:root .app-shell .text-link,
+:root .onboarding-form .button,
+:root .onboarding-form .demo-button { font-size: var(--text-small); line-height: 1.4; }
+:root .app-shell .small-button { min-height: 36px; }
+:root .app-shell .sidebar nav button { font-size: var(--text-small); line-height: 1.4; }
+:root .app-shell .sidebar-bottom button,
+:root .app-shell .account-switch,
+:root .app-shell .topbar-location,
+:root .theme-selector button { font-size: var(--text-caption); line-height: 1.5; }
+:root .app-shell .nav-caption,
+:root .app-shell .account-switch small,
+:root .app-shell .sidebar-bottom small { font-size: var(--text-caption); }
+:root .app-shell table,
+:root .app-shell td,
+:root .app-shell .numeric,
+:root .app-shell .asset-cell strong { font-size: var(--text-small); line-height: 1.5; }
+:root .app-shell th,
+:root .app-shell .asset-cell small { font-size: var(--text-caption); line-height: 1.5; }
+:root .app-shell th { font-weight: 500; }
+:root .app-shell .card-note,
+:root .app-shell .quote-source,
+:root .app-shell .field-hint,
+:root .onboarding-form .field-hint,
+:root .app-shell .card-heading p,
+:root .app-shell .trading-source,
+:root .app-shell .trading-source small,
+:root .app-shell .trading-inspector time,
+:root .app-shell .trading-inspector dt,
+:root .app-shell .trading-inspector dd,
+:root .app-shell .trading-chart-help,
+:root .app-shell .trading-disclosure,
+:root .app-shell .trading-inspect-range,
+:root .app-shell .trading-average,
+:root .app-shell .trading-footnote,
+:root .app-shell .trading-data,
+:root .app-shell .dashboard-footer,
+:root .app-shell .dashboard-footer button { font-size: var(--text-caption); line-height: 1.6; }
+:root .app-shell .trading-history button,
+:root .app-shell .market-symbols button,
+:root .app-shell .heat-filters button,
+:root .app-shell .ticker-copy button,
+:root .app-shell .ticker-copy button b { font-size: var(--text-caption); line-height: 1.5; }
+:root .app-shell .ticker-label,
+:root .app-shell .section-tag,
+:root .app-shell .pill,
+:root .app-shell .practice-label { font-size: var(--text-caption); line-height: 1.4; }
+:root .app-shell .preview-breakdown dt { font-size: var(--text-small); line-height: 1.5; }
+:root .app-shell .preview-breakdown dd { font-size: var(--text-body); line-height: 1.5; overflow-wrap: normal; white-space: normal; }
+:root .app-shell .preview-breakdown > div { flex-wrap: wrap; }
+:root .app-shell .preview-breakdown > div:last-child dd { font-size: var(--text-title); }
+:root .app-shell .empty-state,
+:root .app-shell .empty-state p,
+:root .onboarding-form .intro,
+:root .preview-intro,
+:root .app-shell .workspace-copy,
+:root .app-shell .form-error { font-size: var(--text-small); line-height: 1.65; }
+:root .app-shell .order-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; margin-bottom: 16px; }
+:root .app-shell .order-clear { margin-bottom: 16px; }
+:root .app-shell .market-buy,
+:root .app-shell .market-sell { font-size: var(--text-caption); min-height: 36px; padding: 8px 12px; }
+:root .app-shell .market-chart-footer { flex-wrap: wrap; }
+.admin-row-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; min-width: 340px; }
+.admin-row-form label { margin: 0; }
+.admin-row-form input { max-width: 200px; }
+:root .app-shell .admin-tabs { flex-wrap: wrap; gap: 8px; }
+:root .app-shell .admin-tabs button { flex: 1; min-width: 120px; min-height: 44px; white-space: normal; }
+:root .app-shell .instrument-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 24px; }
+:root .app-shell .instrument-metrics > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+:root .app-shell .instrument-metrics dd { text-align: left; font-size: var(--text-body); }
+:root .app-shell .profile-screen .field-hint { margin: 8px 0 18px; }
+:root .app-shell .profile-screen form > fieldset > .button { margin-top: 12px; }
+.registration-options { margin-bottom: 20px; font-size: var(--text-small); }
+.registration-options summary { cursor: pointer; color: var(--ink); padding-block: 10px; }
+.registration-options fieldset { border: 0; padding: 12px 0 0; margin: 0; min-width: 0; }
+.registration-options legend { color: var(--muted); font-weight: 500; padding: 0; }
+.registration-choices { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-block: 8px; }
+.registration-choices .checkbox-label { margin: 0; }
+.registration-consent { align-items: flex-start; }
+.registration-consent a { color: var(--accent-bright); text-decoration: underline; text-underline-offset: 3px; }
+.profile-choice-group { border: 0; padding: 12px 0; margin: 0 0 12px; min-width: 0; }
+.profile-choice-group legend { color: var(--ink); font-size: var(--text-small); font-weight: 500; }
+.notification-preferences { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.notification-preferences fieldset { min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 0; }
+.notification-preferences legend { font-size: var(--text-small); color: var(--ink); font-weight: 500; padding-inline: 4px; }
+.notification-preferences .checkbox-label { margin: 6px 0; min-height: 32px; }
+.order-timeline { margin: 16px 0 0; padding-left: 24px; }
+.order-timeline li { padding: 0 0 18px 8px; font-size: var(--text-small); }
+.order-timeline time { display: block; color: var(--muted); font-size: var(--text-caption); margin-top: 4px; }
+.order-timeline p { margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.order-authorization { margin-block: 16px; }
+.market-session + .market-session { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
+.market-session > strong { display: block; margin-bottom: 5px; font-size: var(--text-small); }
+:root .app-shell .help-questions summary { min-height: 44px; padding-block: 10px; font-size: var(--text-small); }
+:root .app-shell .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (max-width: 700px) {
+  :root .app-shell .overview-heading-actions { width: 100%; min-width: 0; flex-wrap: wrap; }
+  :root .app-shell .overview-heading-actions .button { max-width: 100%; white-space: normal; }
+  :root .onboarding-form h1 { font-size: var(--text-heading); }
+  :root .app-shell input:not([type=checkbox]):not([type=range]),
+  :root .app-shell select,
+  :root .onboarding-form input:not([type=checkbox]),
+  :root .onboarding-form select,
+  :root .preview-dialog input:not([type=checkbox]),
+  :root .preview-dialog select { font-size: var(--text-body); }
+  :root .app-shell .small-button { min-height: 44px; }
+  :root .app-shell .market-buy, :root .app-shell .market-sell { min-height: 44px; }
+  :root .app-shell .order-filters { grid-template-columns: 1fr; }
+}

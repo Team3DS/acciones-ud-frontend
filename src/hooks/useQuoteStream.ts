@@ -3,7 +3,7 @@ import { Client } from '@stomp/stompjs'
 import { gateway } from '@/services/gateway'
 import { quotesSocketUrl } from '@/services/quotesSocket'
 
-export interface Quote { symbol: string; price: number; changePct: number | null; timestamp: string }
+export interface Quote { symbol: string; price: number; changePct: number | null; timestamp: string; volume?: number | null; bid?: number | null; ask?: number | null; marketCap?: number | null; source?: string }
 
 /** Cotizaciones en vivo por STOMP. `live` indica si la conexión está abierta. */
 export function useQuoteStream(symbols: string) {

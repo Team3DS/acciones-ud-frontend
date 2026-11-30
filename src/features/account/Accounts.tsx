@@ -1,49 +1,51 @@
 import { useState, type FormEvent } from 'react'
-import { useResource } from '@/hooks/useResource'
+import { useResource, type Resource } from '@/hooks/useResource'
 import { gateway } from '@/services/gateway'
 import { useI18n } from '@/i18n/I18n'
 import { Card, Pager, Result, rows, Table, useAction, useFormat, type Listing } from './Resources'
 import { known } from './Market'
 import { fundsError, MAX_DEPOSIT, MIN_AMOUNT, type FundsOperation } from '@/utils/funds'
 
-interface Balance { available: number; reserved: number; total: number; currency: string }
-interface Movement { movementId: number; createdAt: string; type: string; amount: number; balanceAfter: number; description?: string }
-interface Position { symbol: string; quantity: number; availableQuantity: number; currentPrice: number; averageCost: number; marketValue: number; qty?: number; avgCost?: number }
+export interface Balance { accountId: string | null; available: number; reserved: number; total: number; currency: string }
+interface Movement { movementId: string; createdAt: string; type: string; amount: number; balanceAfter: number; description?: string }
+interface Position { symbol: string; quantity: number; availableQuantity: number; currentPrice: number; averageCost: number; marketValue: number; qty?: number; avgCost?: number; unrealizedPnl?: number | null; unrealizedPnlPct?: number | null }
 interface Portfolio { positions: Position[]; totalValue: number; totalCost: number; unrealizedPnl: number; currency: string; stale?: boolean; valuedAt?: string }
 interface Props { userId: number; revision: number }
 type Operation = FundsOperation
 
-export function BalanceCard({ userId, revision }: Props) {
+export function BalanceCard({ revision, resource }: Props & { resource?: Resource<Balance> }) {
   const { t } = useI18n()
   const { amount } = useFormat()
-  const balance = useResource<Balance>(`/accounts/${userId}/balance`, revision)
+  const loaded = useResource<Balance>(resource ? null : '/accounts/me/balance', revision)
+  const balance = resource ?? loaded
   return <Card title={t('funds.balance')}><Result resource={balance}>{data =>
     <dl className="preview-breakdown"><div><dt>{t('funds.available')}</dt><dd>{amount(data.available, data.currency)}</dd></div><div><dt>{t('funds.reserved')}</dt><dd>{amount(data.reserved, data.currency)}</dd></div><div><dt>{t('funds.total')}</dt><dd>{amount(data.total, data.currency)}</dd></div></dl>
   }</Result></Card>
 }
 
-export function PortfolioCard({ userId, revision, sell }: Props & { sell: (symbol: string) => void }) {
+export function PortfolioCard({ revision, sell, compact = false, open }: Props & { sell: (symbol: string) => void; compact?: boolean; open?: () => void }) {
   const { t } = useI18n()
-  const { amount, date } = useFormat()
-  const portfolio = useResource<Portfolio>('/portfolio/' + userId, revision)
+  const { amount, date, percent } = useFormat()
+  const portfolio = useResource<Portfolio>('/portfolio/me', revision)
   return <Card title={t('pf.title')}><Result resource={portfolio}>{data => <>
     <dl className="preview-breakdown"><div><dt>{t('pf.value')}</dt><dd>{amount(data.totalValue, data.currency)}</dd></div><div><dt>{t('pf.pnl')}</dt><dd>{amount(data.unrealizedPnl, data.currency)}</dd></div></dl>
     {data.valuedAt && <p className="card-note">{t('pf.valuedAt', { date: date(data.valuedAt) })}{data.stale && ' · ' + t('pf.stale')}</p>}
-    <Table headers={[t('mkt.col.symbol'), t('pf.col.quantity'), t('pf.col.avgCost'), t('pf.col.price'), t('pf.col.value'), t('mkt.col.trade')]} empty={t('pf.empty')} values={(data.positions ?? []).map(p => ({
-      key: p.symbol, cells: [p.symbol, p.quantity ?? p.qty, amount(p.averageCost ?? p.avgCost), amount(p.currentPrice), amount(p.marketValue), <button type="button" className="small-button" disabled={p.availableQuantity === 0} onClick={() => sell(p.symbol)}>{t('mkt.sell')}</button>],
-    }))}/>
+    {compact ? <button type="button" className="text-link" onClick={open}>{t('ux.portfolioOpen')} →</button> : <><p className="card-note">{t('ux.portfolioValueHelp')}</p><Table headers={[t('mkt.col.symbol'), t('pf.col.quantity'), t('pf.col.avgCost'), t('pf.col.price'), t('pf.col.value'), t('pf.pnl'), t('pf.pnlPercent'), t('mkt.col.trade')]} empty={t('pf.empty')} values={(data.positions ?? []).map(p => ({
+      key: p.symbol, cells: [p.symbol, p.quantity ?? p.qty, amount(p.averageCost ?? p.avgCost), amount(p.currentPrice), amount(p.marketValue), amount(p.unrealizedPnl), percent(p.unrealizedPnlPct), <button type="button" className="small-button" disabled={p.availableQuantity === 0} onClick={() => sell(p.symbol)}>{t('mkt.sell')}</button>],
+    }))}/></>}
   </>}</Result></Card>
 }
 
-export function Funds({ userId, revision, refresh, notify }: Props & { refresh: () => void; notify: (text: string) => void }) {
+export function Funds({ userId, revision, refresh, notify, resource }: Props & { refresh: () => void; notify: (text: string) => void; resource?: Resource<Balance> }) {
   const { t } = useI18n()
   const { amount, date } = useFormat()
   const [page, setPage] = useState(0)
   const [operation, setOperation] = useState<Operation>('deposits')
   const [invalid, setInvalid] = useState('')
   const action = useAction()
-  const balance = useResource<Balance>(`/accounts/${userId}/balance`, revision)
-  const movements = useResource<Listing<Movement>>(`/accounts/${userId}/movements?page=${page}&size=20`, revision)
+  const loaded = useResource<Balance>(resource ? null : '/accounts/me/balance', revision)
+  const balance = resource ?? loaded
+  const movements = useResource<Listing<Movement>>(`/accounts/me/movements?page=${page}&size=20`, revision)
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
@@ -54,7 +56,7 @@ export function Funds({ userId, revision, refresh, notify }: Props & { refresh: 
     if (problem) return
     const description = String(data.get('description') ?? '').trim()
     void action.run(async () => {
-      await gateway.request('/funds/' + operation, { method: 'POST', body: { userId, amount: value, ...(description && { description }) } })
+      await gateway.request('/funds/' + operation, { method: 'POST', body: { amount: value, ...(description && { description }) } })
       form.reset()
       setPage(0)
       refresh()
@@ -62,8 +64,8 @@ export function Funds({ userId, revision, refresh, notify }: Props & { refresh: 
     })
   }
   return <div className="basic-screen">
-    <div className="workspace-overview"><BalanceCard userId={userId} revision={revision}/>
-      <Card title={t('funds.move')}><form onSubmit={submit} noValidate>
+    <div className="workspace-overview"><BalanceCard userId={userId} revision={revision} resource={balance}/>
+      <Card title={t('funds.move')}><p className="card-note">{t('funds.paperNotice')}</p><form onSubmit={submit} noValidate>
         <label>{t('funds.operation')}<select value={operation} onChange={e => { setOperation(e.target.value as Operation); setInvalid('') }} disabled={action.busy}>
           <option value="deposits">{t('funds.deposit')}</option><option value="withdrawals">{t('funds.withdrawal')}</option>
         </select></label>

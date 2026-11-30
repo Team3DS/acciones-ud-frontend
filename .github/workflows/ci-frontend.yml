@@ -1,10 +1,11 @@
 name: Frontend CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, 'review/vm-sync-*']
 
 permissions:
   contents: read
@@ -17,7 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test
+      - run: npm exec -- playwright install --with-deps chromium
+      - run: npm run test:coverage
       - run: npm run build
 
   docker:
@@ -33,7 +35,10 @@ jobs:
         run: |
           docker run -d --name front -p 8088:8080 -e GATEWAY_URL=http://127.0.0.1:9 acciones-ud-frontend:ci
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8088/healthz && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8088/ | grep -q '<div id="root">'
-          curl -fsS http://127.0.0.1:8088/?billing=success | grep -q '<div id="root">'
+          curl -fsS http://127.0.0.1:8088/ | grep -q '<link rel="canonical" href="https://accionesud.site/">'
+          curl -fsS http://127.0.0.1:8088/app | grep -q '<div id="root">'
+          curl -fsS 'http://127.0.0.1:8088/?billing=success' | grep -q '/site/app-entry.js'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8088/api/v1/market/status)" = "502"
           docker rm -f front
+      - name: Recuperar DNS de gateway sin recargar Nginx
+        run: node tests/docker-gateway-dns.mjs acciones-ud-frontend:ci

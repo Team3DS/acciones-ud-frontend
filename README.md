@@ -1,6 +1,6 @@
 # Acciones UD · Frontend
 
-Interfaz de inversión de Team3DS con React, TypeScript y Vite. El modo predeterminado usa el gateway de Acciones UD y los contratos REST v1.1. [Contratos REST y eventos](https://github.com/Team3DS/acciones-ud-backend/wiki/Contratos-REST-y-Eventos)
+Interfaz de Soltech para practicar operaciones sobre acciones NYSE y NASDAQ con React, TypeScript y Vite. El sitio público ofrece una portada y tres guías; `/app` abre el espacio conectado. El entorno publicado en [accionesud.site](https://accionesud.site) utiliza fondos virtuales, Alpaca Paper y Stripe de prueba.
 
 ## Desarrollo
 
@@ -25,20 +25,25 @@ Abre la dirección que muestra Vite. Las solicitudes del navegador a `/api/v1` p
 
 El registro envía los datos a Identidad. El inicio de sesión abre el desafío MFA y la pantalla solicita el código enviado por el backend. El cliente admite tanto los tokens que llegan al verificar el código como la variante de M1 que entrega tokens preliminares al iniciar sesión y devuelve `verified` en la verificación. En este último caso los tokens preliminares se mantienen solo en memoria hasta recibir la confirmación.
 
-La sesión se conserva en `sessionStorage` por pestaña y gateway. Las peticiones protegidas llevan JWT y todas incluyen `X-Correlation-ID`. Los envíos POST y PATCH incluyen `Idempotency-Key`. Las solicitudes concurrentes comparten una renovación de sesión ante un 401. Al cerrar sesión se solicita la revocación del refresh token.
+La sesión se conserva en `sessionStorage` por pestaña y gateway y vence tras treinta minutos de inactividad humana. Polling y sockets no prolongan esa ventana. Las peticiones protegidas llevan JWT y todas incluyen `X-Correlation-ID`; las mutaciones utilizan claves de idempotencia. Las solicitudes concurrentes comparten una renovación de sesión ante un 401. Al cerrar sesión se solicita la revocación del refresh token.
 
 | Pantalla | Datos y operaciones |
 | --- | --- |
-| Resumen, mercado y favoritos | Catálogo paginado con búsqueda parcial por símbolo o empresa (`query` de M3), precios, histórico, mapa del mercado y estado del mercado. Sin WebSocket, los precios se consultan cada 15 segundos. Con Premium, los favoritos se guardan en la watchlist de M10 (`/watchlist`) y los del navegador se suben una vez; sin Premium se guardan en el navegador. |
-| Órdenes | Órdenes de mercado, límite, stop loss y take profit con el contrato de M5 (`ticker`, `lado`, `tipo`, `vigencia`, `cantidad`, `precioLimite`, `precioActivacion`). Listado con filtros por símbolo y estado, detalle con ejecuciones, cancelación y confirmación de encolamiento cuando el mercado está cerrado. |
+| Resumen, mercado y favoritos | Catálogo completo paginado, búsqueda parcial por símbolo o empresa, filtros de mercado/sector y orden por precio/variación/volumen. Histórico OHLC, volumen, media móvil de veinte barras, inspector y tabla; sesiones NYSE/NASDAQ en horarios de Colombia y Nueva York. Sin WebSocket, sondeo REST cada 15 segundos. Favoritos sincronizados requieren Premium activo; no hay alternativa local para eludirlo. |
+| Órdenes | Mercado, límite, stop loss y take profit; vigencias día o hasta cancelación. Previsualización del servidor, segundo OTP por umbral, búsqueda parcial, filtros por estado/mercado/fechas, ejecuciones, costos y cronología. Cancelar se ofrece para Pendiente/Enviada sin ejecuciones; la cola exige confirmación cuando corresponda. |
 | Mis fondos | Efectivo disponible, reservado y total, movimientos paginados, depósitos de hasta USD 1.000.000 cada uno y retiros hasta el saldo disponible. Los montos se validan antes de enviarse a M2. |
-| Portafolio, órdenes y protección | Posiciones y valoración del usuario, envío de órdenes, consulta de estado, ejecuciones parciales y cancelación. Una orden aceptada se refleja con el estado informado por M5. |
-| Notificaciones y perfil | Perfil de Identidad, lectura de avisos, preferencias y alertas de precio. |
-| Premium y reportes | Planes de M10 (`/payments/plans`) con pago mensual o anual en Stripe Checkout, estado de la suscripción, cambio de intervalo, cancelación al final del periodo y recibos (`/payments/invoices`). Al volver de Stripe (`?billing=success`) la vista espera la confirmación del webhook. Reportes muestra el resumen de M5 (`/executions/summary`: ganancia bruta realizada y comisiones de compra y venta) por periodo, exportable en CSV. |
+| Portafolio | Posiciones, valoración y P&L absoluto/porcentual. Una orden aceptada conserva el estado informado por M5 y no equivale a una ejecución. |
+| Notificaciones y perfil | M9 permite editar datos, nivel, solicitud de reporte mensual, intereses, tipo de orden predeterminado, zona de reportes, límite diario y umbral de segundo OTP. M1 cambia contraseña. M8 presenta avisos y preferencias por evento/canal; alertas de precio requieren Premium activo. |
+| Premium | Planes de M10 con pago mensual/anual en Stripe Checkout de prueba, cambio de intervalo, cancelación al final del periodo y recibos. Al regresar, la vista espera confirmación del webhook. |
+| Reportes | M11 entrega transacciones y P&L por fechas, símbolo, mercado, sector y zona; descargas autenticadas PDF/CSV. La valoración actual se distingue del resultado del periodo. |
+| Administración | M13 permite gestionar usuarios/estados, tasas de comisión, mercados/acciones y restricciones temporales. |
+| Indicadores del negocio | Administrador y Directivo consultan KPI y desgloses por nivel, mercado y sector. |
 
-### Compatibilidad del backend
+### Previsualización y permisos
 
-Estado de `main` del backend al 22/11/2026: M1 envía el código MFA por M8 y entrega los tokens tras `/auth/mfa/verify` (PR #24); el gateway enruta el WebSocket de M4 (PR #25); M2, M3, M4, M6 y M8 están publicados. M5 (PR #23, #27, #28) y M10 (PR #26) están publicados. Cada vista muestra los errores que devuelve su servicio. [Repositorio del backend](https://github.com/Team3DS/acciones-ud-backend)
+`POST /orders/preview` devuelve importes calculados por M5, tasa vigente y fuente, instante y antigüedad de la referencia. No crea una orden, no reserva fondos y no envía OTP. Los cambios de intención invalidan la estimación anterior. Los importes de mercado pueden diferir de la ejecución; un precio de activación tampoco garantiza un precio ejecutado. La autorización adicional conserva la misma intención y clave de idempotencia.
+
+Los menús y la pantalla inicial dependen del rol. Los gestores utilizan su espacio de gestión y conservan perfil, notificaciones y ayuda. El backend verifica permisos y propiedad. Las referencias financieras públicas son opacas; no deben construirse a partir de identificadores internos. [Repositorio del backend](https://github.com/Team3DS/acciones-ud-backend)
 
 ## Idioma
 
@@ -52,7 +57,7 @@ Los textos están en `src/i18n/es.json` y `src/i18n/en.json`, con las mismas cla
 const { t, money, percent, date } = useI18n()
 t('stats.portfolioValue')            // Valor de tu portafolio · Portfolio value
 t('dash.tradeDone', { side, quantity, symbol })
-money(97021.85)                      // US$ 97.021,85 · $97,021.85
+money(97021.85)                      // USD 97.021,85 · USD 97,021.85
 ```
 
 Para agregar un texto, crea la misma clave en los dos archivos. Los montos se muestran siempre en USD; solo cambia el formato de números y fechas. Los símbolos y nombres de las empresas no se traducen. Los archivos CSV conservan sus encabezados en español para mantener un formato estable.
@@ -65,7 +70,18 @@ npm run build
 npm run preview
 ```
 
-Las pruebas del cliente HTTP cubren registro, MFA, errores del gateway, idempotencia, renovación concurrente y cierre de sesión. La suite conserva las pruebas de cálculos y reportes del prototipo. También comprueban que ambos idiomas tengan las mismas claves y variables. La compilación genera el sitio estático en `dist/`.
+Para generar cobertura real de las utilidades y los recorridos de navegador:
+
+```bash
+npm exec -- playwright install --with-deps chromium
+npm run test:coverage
+```
+
+La suite utiliza API de prueba locales, valida los recorridos y combina cobertura V8 de Node y Chromium mediante mapas de fuentes. Escribe `coverage/lcov.info` con rutas del repositorio; no contacta servicios de producción. `coverage/` contiene resultados locales y queda fuera de Git. La configuración de Sonar distingue el árbol `tests/` del código de la aplicación sin excluir su análisis.
+
+Las pruebas cubren cliente HTTP, MFA/recuperación, inactividad, idempotencia, filtros, fondos, previsualización y costos, histórico y navegación pública. La suite conserva los cálculos y reportes del prototipo y comprueba la paridad de ambos idiomas. El build genera portada y guías mediante `scripts/`, valida TypeScript y produce `dist/`. Los archivos públicos generados se conservan junto con sus fuentes; el build debe reproducirlos.
+
+SonarQube Cloud analiza el proyecto [Team3DS_acciones-ud-frontend](https://sonarcloud.io/dashboard?id=Team3DS_acciones-ud-frontend) mediante análisis automático. Un resultado de `main` no acredita los cambios de otra revisión: comprobar el SHA analizado y su Quality Gate.
 
 Publica el contenido de `dist/`. Para mantener la configuración predeterminada en producción, configura el servidor web para reenviar `/api/v1/**` al gateway antes de servir archivos estáticos. Si compilas con una URL absoluta, habilita en el gateway el origen del frontend y las cabeceras `Authorization`, `Content-Type`, `Idempotency-Key` y `X-Correlation-ID`. Las variables `VITE_*` se incorporan al cliente y deben contener únicamente configuración pública.
 
@@ -84,6 +100,8 @@ docker run -d --name frontend -p 80:8080 -e GATEWAY_URL=http://gateway:8080 acci
 | `VITE_API_BASE_URL` | Compilación (`--build-arg`) | vacío → `/api/v1` | Solo si el gateway está en otro dominio. |
 | `VITE_QUOTES_WS_URL` | Compilación (`--build-arg`) | vacío → se deriva de la base | `off` desactiva el WebSocket. |
 
+El grupo upstream usa `least_conn` y resolución DNS de Docker. Varias réplicas pueden compartir el alias `gateway`; una sola réplica funciona como proxy inverso. `deploy/19-gateway-upstream.envsh` valida `GATEWAY_URL` y deriva host y esquema. La URL debe contener esquema, host y puerto opcional. Las mutaciones ya enviadas no se reintentan en otro gateway.
+
 Para el servidor, agrega el servicio al `docker-compose.yml` del backend, en la misma red del gateway:
 
 ```yaml
@@ -97,7 +115,7 @@ Para el servidor, agrega el servicio al `docker-compose.yml` del backend, en la 
       - "80:8080"
 ```
 
-`/healthz` responde `200` para el chequeo de salud. Las rutas que no son archivos devuelven `index.html` (por ejemplo, el regreso de Stripe a `/?billing=success`). Los archivos de `assets/` se guardan en caché un año porque su nombre cambia en cada compilación; `index.html` no se guarda en caché.
+`/healthz` responde `200`. Nginx distingue portada, guías y `/app`, además de reenviar API y WebSocket; las rutas privadas llevan directivas de no indexación. Los activos con hash admiten caché prolongada. [SEO.md](SEO.md) documenta el sitio público y su sitemap. Conservar la configuración operacional y los secretos del servidor por separado; no publicar `.env`, claves ni datos de cuentas.
 
 Para HTTPS, pon delante un proxy de entrada (Caddy, Traefik o Nginx con Let's Encrypt) que termine TLS y reenvíe al puerto 8080 de este contenedor (Nginx corre sin root, por eso no usa el 80). Este Nginx conserva la cabecera `X-Forwarded-Proto` que le envíe ese proxy. En Oracle Cloud abre los puertos 80 y 443 en la lista de seguridad de la VCN y en el firewall de la instancia (`iptables`/`firewalld`), y apunta el registro A del dominio a la IP pública.
 

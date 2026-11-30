@@ -38,8 +38,8 @@ export function translate(language: Language, key: string, vars?: Vars) {
 
 export function formatters(language: Language) {
   const locale = locales[language]
-  const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2 })
-  const whole = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+  const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'code', minimumFractionDigits: 2 })
+  const whole = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 })
   return {
     locale,
     money: (value: number) => currency.format(value),

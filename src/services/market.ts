@@ -10,4 +10,4 @@ export const assets = [
   { symbol: 'META', name: 'Meta Platforms', price: 582.30, change: 0.92, color: '#5174c7', letter: 'M' },
   { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 165.80, change: 0.57, color: '#497a62', letter: 'G' },
 ]
-export const money = (value: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(value)
+export const money = (value: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'USD', currencyDisplay: 'code', minimumFractionDigits: 2 }).format(value)

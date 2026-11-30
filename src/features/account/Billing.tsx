@@ -10,11 +10,11 @@ import { annualSavings, isStripeCheckout, safeLink, type Interval } from '@/util
 interface Price { interval: Interval; amount: number; currency: string }
 interface Plan { code: string; name: string; description?: string; prices: Price[] }
 interface Subscription {
-  id: number; plan: string; interval: Interval; amount: number; currency: string; status: string
+  id: string; plan: string; interval: Interval; amount: number; currency: string; status: string
   currentPeriodStart?: string; currentPeriodEnd?: string; cancelAtPeriodEnd: boolean; canceledAt?: string; endedAt?: string
 }
-interface MySubscription { userId: number; premium: boolean; validUntil?: string; subscription?: Subscription | null }
-interface Receipt { id: number; number?: string; amount: number; currency: string; status: string; issuedAt?: string; paidAt?: string; receiptUrl?: string; pdfUrl?: string }
+interface MySubscription { premium: boolean; validUntil?: string; subscription?: Subscription | null }
+interface Receipt { id: string; number?: string; amount: number; currency: string; status: string; issuedAt?: string; paidAt?: string; receiptUrl?: string; pdfUrl?: string }
 interface Checkout { sessionId: string; checkoutUrl: string; expiresAt?: string }
 
 /** Tiempo máximo esperando el webhook de Stripe después de volver del pago. */
@@ -62,7 +62,7 @@ export default function Billing({ revision, refresh, notify, returning }: { revi
       window.location.assign(session.checkoutUrl)
     })
   }
-  function cancel(id: number) {
+  function cancel(id: string) {
     void action.run(async () => {
       const updated = await gateway.request<Subscription>(`/subscriptions/${id}/cancel`, { method: 'POST' })
       setConfirmCancel(false)
@@ -70,7 +70,7 @@ export default function Billing({ revision, refresh, notify, returning }: { revi
       notify(t('bill.cancelScheduled', { date: day(updated?.currentPeriodEnd) }))
     })
   }
-  function changeInterval(id: number, interval: Interval) {
+  function changeInterval(id: string, interval: Interval) {
     void action.run(async () => {
       await gateway.request<Subscription>(`/subscriptions/${id}/change-plan`, { method: 'POST', body: { interval } })
       refresh()

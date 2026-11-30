@@ -8,6 +8,7 @@
 .card form .field-hint { display: block; margin: -6px 0 14px; }
 .topbar-tools .language-selector { flex-shrink: 0; }
 .card-note { margin: 4px 0 14px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.profile-screen .api-fields > .card-note { min-width: 0; overflow-wrap: anywhere; }
 .card > label + .table-scroll, .card > label + .empty-state, .card > label + [role=status] { margin-top: 18px; }
 .billing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .billing-actions span { font-size: 12px; }
@@ -17,6 +18,21 @@
 .plan-option > p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .plan-option .billing-actions + .card-note { margin-top: 12px; }
 .table-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.card-subtitle { margin: 18px 0 8px; font-size: 13px; }
+.card .card-subtitle { margin: 18px 0 8px; font-size: 13px; font-weight: 700; display: block; }
 .trade-form .field-hint { display: block; margin: -4px 0 16px; font-size: 11px; color: var(--muted); }
 .card > .heat-filters + .table-scroll, .card > .heat-filters + [role=status], .card > .heat-filters + .form-error { margin-top: 16px; }
+.order-preview { margin: 18px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); }
+.order-reference > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.order-reference span, .order-reference small, .order-preview-freshness, .order-preview-disclaimer { color: var(--muted); font-size: 11px; line-height: 1.55; }
+.order-reference strong { font-size: 19px; font-variant-numeric: tabular-nums; }
+.order-reference small { display: block; margin: 5px 0 9px; overflow-wrap: anywhere; }
+.order-preview-freshness { margin: 0 0 10px; }
+.order-preview .order-quote-note { padding: 10px; border-left: 2px solid var(--accent); background: var(--surface-soft); }
+.order-preview .order-preview-amounts { margin: 10px 0; padding: 0; }
+.order-preview-amounts > div:last-child { font-weight: 700; color: var(--ink); }
+.order-preview-disclaimer { margin-top: 10px; }
+.order-public-id, .account-public-id { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.order-public-id { margin: 0 0 15px; font-size: 12px; color: var(--muted); }
+.account-switch > div { min-width: 0; }
+.account-switch .account-public-id { white-space: normal; font-size: 10px; line-height: 1.5; }
+@media (max-width: 420px) { .order-reference > div { align-items: flex-start; flex-direction: column; gap: 3px; } .order-preview { padding: 13px; } }

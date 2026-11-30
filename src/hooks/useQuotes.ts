@@ -27,7 +27,10 @@ export function useQuotes(symbols: string, revision: number) {
   useEffect(() => {
     if (!symbols) return
     const controller = new AbortController()
-    gateway.request<Quote[]>('/quotes/latest?' + new URLSearchParams({ symbols }), { signal: controller.signal }).then(data => {
+    const selected = symbols.split(',')
+    const chunks = Array.from({ length: Math.ceil(selected.length / 100) }, (_, index) => selected.slice(index * 100, (index + 1) * 100).join(','))
+    Promise.all(chunks.map(batch => gateway.request<Quote[]>('/quotes/latest?' + new URLSearchParams({ symbols: batch }), { signal: controller.signal }))).then(batches => {
+      const data = batches.flat()
       if (controller.signal.aborted) return
       setRest(previous => {
         const quotes = new Map(previous.symbols === symbols ? previous.quotes : [])

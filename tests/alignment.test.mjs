@@ -9,6 +9,7 @@ test('RF-30: compra suma 2 % y venta lo resta, con dos decimales',()=>{
 })
 test('RNF-14: half-up y porcentaje parametrizable sin errores de centavos',()=>{
   assert.equal(tradeAmounts('0.25',1).commission,.01)
+  assert.equal(tradeAmounts('0.245',1).commission,0)
   assert.equal(tradeAmounts('100',2,150).commission,3)
   assert.throws(()=>tradeAmounts('100',1.5));assert.throws(()=>tradeAmounts('100',1,-5))
 })

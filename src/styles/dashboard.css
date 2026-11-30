@@ -30,7 +30,7 @@
 .dashboard-overview .card { min-width: 0; padding: 21px; animation: dashboard-enter .6s ease-out both; }
 .overview-primary > .card:nth-child(2), .overview-aside > .card:nth-child(2) { animation-delay: .1s; }
 .overview-primary > .card:nth-child(3), .overview-aside > .card:nth-child(3) { animation-delay: .18s; }
-.dashboard-overview .card h3 { font-size: 12px; }
+.dashboard-overview .card h3, .dashboard-overview .card-heading > h2, .dashboard-overview .trading-heading h2 { font-size: 12px; }
 .dashboard-overview .card-heading { margin-bottom: 17px; align-items: center; gap: 10px; }
 .dashboard-overview .card-heading p { font-size: 9px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
 .interactive-market { border-color: var(--accent-border); background: radial-gradient(ellipse at 60% 100%, var(--accent-border), transparent 70%), var(--surface); }
@@ -74,7 +74,7 @@
 .market-sell { background: color-mix(in srgb, var(--negative) 12%, var(--surface)); color: var(--negative); }
 .market-buy:hover, .market-sell:hover { transform: translateY(-2px); }
 .heat-filters { display: flex; gap: 3px; }
-.heat-filters button { font-size: 8px; padding: 6px 8px; color: var(--muted); border-radius: 5px; }
+.heat-filters button { min-width: 24px; min-height: 24px; font-size: 8px; padding: 6px 8px; color: var(--muted); border-radius: 5px; }
 .heat-filters button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-bright); }
 .heatmap-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 62px; gap: 5px; }
 .heatmap-tile { display: flex; flex-direction: column; justify-content: space-between; text-align: left; padding: 12px; border-radius: 7px; min-width: 0; border: 1px solid transparent; transition: filter .2s, transform .2s, border-color .2s; animation: dashboard-enter .4s ease-out both; }
@@ -172,8 +172,8 @@
   .dynamic-dashboard .stat-card > strong { font-size: clamp(15px, 4.35vw, 19px); letter-spacing: -.65px; }
   .dynamic-dashboard .stat-card > p { font-size: 8px; }
   .dashboard-overview .card { padding: 17px 14px; }
-  .overview-aside { display: flex; }
-  .dashboard-overview .card-heading h3 { font-size: 12px; }
+  .overview-aside { display: flex; align-items: stretch; }
+  .dashboard-overview .card-heading h3, .dashboard-overview .card-heading > h2 { font-size: 12px; }
   .market-symbols { gap: 4px; }
   .market-symbols button { padding: 7px 8px; font-size: 8px; }
   .market-asset-detail { gap: 8px; margin: 17px 0; }

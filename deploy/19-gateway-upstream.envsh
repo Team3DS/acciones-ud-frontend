@@ -1,0 +1,14 @@
+#!/bin/sh
+# Sourced by the official Nginx entrypoint before template substitution.
+# Keep GATEWAY_URL compatible while exposing the authority to the upstream group.
+GATEWAY_URL=${GATEWAY_URL:-http://gateway:8080}
+case "$GATEWAY_URL" in
+    http://*) GATEWAY_SCHEME=http; GATEWAY_HOST=${GATEWAY_URL#http://} ;;
+    https://*) GATEWAY_SCHEME=https; GATEWAY_HOST=${GATEWAY_URL#https://} ;;
+    *) echo 'GATEWAY_URL must use http:// or https://' >&2; exit 1 ;;
+esac
+GATEWAY_HOST=${GATEWAY_HOST%/}
+case "$GATEWAY_HOST" in
+    ''|*[!a-zA-Z0-9.:-]*) echo 'GATEWAY_URL must contain only a host and optional port' >&2; exit 1 ;;
+esac
+export GATEWAY_SCHEME GATEWAY_HOST

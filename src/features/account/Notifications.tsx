@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useResource } from '@/hooks/useResource'
 import { gateway } from '@/services/gateway'
+import { useI18n } from '@/i18n/I18n'
 import { amount, Card, date, Pager, Result, rows, Table, useAction, type Listing } from './Resources'
 
-interface Notice { id: number; title: string; message: string; createdAt: string; readAt: string | null }
-interface Alert { id: number; symbol: string; targetPrice: number; condition: string; active: boolean }
+interface Notice { id: string; title: string; message: string; createdAt: string; readAt: string | null }
+interface Alert { id: string; symbol: string; targetPrice: number; condition: string; active: boolean }
 interface Preference { type: string; channel: string; enabled: boolean }
 interface Props { revision: number; refresh: () => void }
 
@@ -26,17 +27,20 @@ export function Notifications({ revision, refresh }: Props) {
 }
 
 export function Preferences({ revision, refresh }: Props) {
+  const { t } = useI18n()
   const prefs = useResource<Preference[]>('/notifications/preferences', revision)
   const action = useAction()
-  return <Card title="Preferencias de notificación"><Result resource={prefs}>{data => !data.length ? <p>No hay preferencias configuradas.</p> : data.map(pref =>
+  return <Card title={t('notifications.preferences')}><p className="card-note">{t('notifications.preferencesHint')}</p><Result resource={prefs}>{data => !data.length ? <p>{t('notifications.noPreferences')}</p> : <div className="notification-preferences">{[...new Set(data.map(pref => pref.type))].map(type => <fieldset key={type}><legend>{t('notifications.event.' + type) === 'notifications.event.' + type ? type : t('notifications.event.' + type)}</legend>{data.filter(pref => pref.type === type).map(pref =>
     <label key={pref.type + pref.channel} className="checkbox-label"><input type="checkbox" disabled={action.busy} checked={pref.enabled} onChange={() => void action.run(async () => {
       await gateway.request('/notifications/preferences', { method: 'PATCH', body: { ...pref, enabled: !pref.enabled } }); refresh()
-    })}/>{pref.type} · {pref.channel}</label>
-  )}</Result>{action.error && <p className="form-error" role="alert">{action.error}</p>}</Card>
+    })}/>{t('notifications.channel.' + pref.channel) === 'notifications.channel.' + pref.channel ? pref.channel : t('notifications.channel.' + pref.channel)}</label>
+  )}</fieldset>)}</div>}</Result>{action.error && <p className="form-error" role="alert">{action.error}</p>}</Card>
 }
 
-export function PriceAlerts({ revision, refresh }: Props) {
-  const alerts = useResource<Alert[]>('/alerts/price', revision)
+export function PriceAlerts({ revision, refresh, subscribe }: Props & { subscribe: () => void }) {
+  const { t } = useI18n()
+  const subscription = useResource<{ premium: boolean }>('/subscriptions/me', revision)
+  const alerts = useResource<Alert[]>(subscription.data?.premium ? '/alerts/price' : null, revision)
   const action = useAction()
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -51,6 +55,7 @@ export function PriceAlerts({ revision, refresh }: Props) {
       refresh()
     })
   }
+  if (!subscription.data?.premium) return <Card title={t('notifications.event.ALERTA_PRECIO')}><Result resource={subscription}>{() => <><p className="card-note">{t('premium.required')}</p><button type="button" className="button button-primary" onClick={subscribe}>{t('premium.viewPlans')}</button></>}</Result></Card>
   return <Card title="Alertas de precio">
     <form onSubmit={submit}><div className="field-row"><label>Símbolo<input name="symbol" required/></label><label>Condición<select name="condition"><option value="SUPERA">Supera</option><option value="CAE_BAJO">Cae por debajo de</option></select></label><label>Precio objetivo USD<input name="price" type="number" min="0.0001" step="0.0001" required/></label></div>
       <button type="submit" className="small-button" disabled={action.busy}>Crear alerta</button></form>

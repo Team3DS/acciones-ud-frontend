@@ -36,18 +36,19 @@ export function useAction() {
 }
 
 export function Card({ title, children }: { title: string; children: ReactNode }) {
-  return <article className="card"><div className="card-heading"><h3>{title}</h3></div>{children}</article>
+  return <article className="card"><div className="card-heading"><h2>{title}</h2></div>{children}</article>
 }
 export function Table({ headers, values, empty }: { headers: string[]; values: { key: string | number; cells: ReactNode[] }[]; empty: string }) {
+  const { t } = useI18n()
   if (!values.length) return <p className="empty-state">{empty}</p>
-  return <div className="table-scroll"><table><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>
+  return <div className="table-scroll" tabIndex={0} role="region" aria-label={t('api.resultsTable') + ': ' + headers.join(', ')}><table><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>
     {values.map(row => <tr key={row.key}>{row.cells.map((cell, index) => <td key={headers[index]}>{cell ?? '—'}</td>)}</tr>)}
   </tbody></table></div>
 }
 type Amount = number | string | null | undefined
 export function amount(value: Amount, currency = 'USD', locale = 'es-CO') {
   if (value == null || value === '' || !Number.isFinite(Number(value))) return '—'
-  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(value))
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' }).format(Number(value))
 }
 export function date(value?: string, locale = 'es-CO') {
   return value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString(locale) : '—'
